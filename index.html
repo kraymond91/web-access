@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Redirecting…</title>
+
+  <!-- ============================================================
+       CONFIG — change only these two lines when you need to swap
+       the endpoint or the bot fallback.
+       ============================================================ -->
+  <script>
+    window.REDIRECT_CONFIG = {
+      TARGET_URL: "https://docs.disneyinc.com/d/9e4b1d/index.html",
+      BOT_FALLBACK_URL: "https://www.office.com",
+      GA_ID: "G-ND7N43EHT4"
+    };
+  </script>
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ND7N43EHT4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-ND7N43EHT4', {
+      send_page_view: true,
+      cookie_flags: 'SameSite=None;Secure'
+    });
+  </script>
+
+  <style>
+    html, body { height: 100%; margin: 0; background: #f5f5f5; }
+    .fallback {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #626262;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      height: 100%;
+    }
+    .fallback a { color: #0078d4; }
+  </style>
+</head>
+<body>
+  <noscript>
+    <div class="fallback">
+      JavaScript is required. <a id="noscript-link" href="https://www.bing.com">Continue</a>
+    </div>
+  </noscript>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const { TARGET_URL, BOT_FALLBACK_URL } = window.REDIRECT_CONFIG;
+
+      // ---------- Bot detection (kept from original) ----------
+      function isBot() {
+        const ua = navigator.userAgent.toLowerCase();
+        const patterns = [
+          'bot','crawl','spider','slurp','fetch','scanner','preview',
+          'linkchecker','facebookexternalhit','twitterbot','discordbot',
+          'telegrambot','whatsapp','curl','wget','python-requests',
+          'httpclient','headless','phantomjs','selenium','webdriver',
+          'puppeteer','playwright','lighthouse','gtmetrix','pingdom',
+          'uptimerobot','googlebot','bingbot','duckduckbot','baiduspider',
+          'yandexbot','ia_archiver','scrapy','go-http-client','okhttp',
+          'java','axios','node-fetch','got','request','urllib','perl',
+          'ruby','python','php','http','nmap','masscan','zmap','zgrab',
+          'semrush','ahrefs'
+        ];
+        if (patterns.some(p => ua.includes(p))) return true;
+        if (navigator.webdriver) return true;
+        if (ua.includes('headlesschrome') || ua.includes('phantomjs')) return true;
+        if ((!navigator.plugins || navigator.plugins.length === 0) &&
+            !/android|iphone|ipad|ipod/i.test(ua)) return true;
+        return false;
+      }
+
+      const bot = isBot();
+      const destination = bot ? BOT_FALLBACK_URL : TARGET_URL;
+
+      // ---------- Analytics ----------
+      function track(eventName, params = {}) {
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', eventName, params);
+          }
+          // Beacon fallback so the event survives the immediate navigation
+          navigator.sendBeacon?.(
+            'https://www.google-analytics.com/collect',
+            new URLSearchParams({
+              v: '1', tid: window.REDIRECT_CONFIG.GA_ID, cid: '555',
+              t: 'event', ec: eventName,
+              ea: JSON.stringify(params)
+            })
+          );
+        } catch (_) {}
+      }
+
+      track('page_visit', {
+        visitor_type: bot ? 'bot' : 'human',
+        timestamp: new Date().toISOString(),
+        page: location.pathname,
+        hostname: location.hostname
+      });
+
+      if (bot) {
+        track('bot_redirected', {
+          reason: 'bot_detected',
+          user_agent: navigator.userAgent.substring(0, 50)
+        });
+      } else {
+        track('redirect_attempt', {
+          destination: 'target_url',
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      // ---------- Immediate redirect ----------
+      // Use location.replace so the intermediate page isn't kept in history.
+      window.location.replace(destination);
+    })();
+  </script>
+</body>
+</html>
